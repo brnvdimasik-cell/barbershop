@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barber Sim 3D — скачать игру</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1b2d; --panel:#16263d; --line:#2a4060;
+    --text:#f2efe9; --muted:#9fb0c6;
+    --red:#e23b3b; --blue:#2f6fe0; --white:#fff;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 Onest,system-ui,sans-serif}
+  h1,h2,h3{font-family:Unbounded,Onest,sans-serif;line-height:1.15;margin:0}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  :focus-visible{outline:3px solid var(--white);outline-offset:3px}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:72px 0 56px}
+  .hero .wrap{display:grid;grid-template-columns:1fr 150px;gap:48px;align-items:center}
+  h1{font-size:clamp(38px,7vw,72px);font-weight:800}
+  .lead{max-width:46ch;color:var(--muted);margin:20px 0 32px;font-size:19px}
+  .btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font:600 18px Unbounded,sans-serif;
+       padding:18px 30px;border-radius:var(--r);border:0;cursor:pointer;transition:transform .15s,background .15s}
+  .btn:hover{background:#f04a4a;transform:translateY(-2px)}
+  .btn[aria-disabled="true"]{background:var(--line);color:var(--muted);pointer-events:none}
+  .meta{margin-top:14px;color:var(--muted);font-size:15px}
+
+  /* Вращающийся барбер-шест — единственная анимация на странице */
+  .pole{width:100px;height:360px;margin:0 auto;border-radius:50px;border:6px solid #cfd8e6;overflow:hidden;
+        background:repeating-linear-gradient(-45deg,var(--red) 0 22px,var(--white) 22px 44px,var(--blue) 44px 66px,var(--white) 66px 88px);
+        background-size:100% 124px;animation:spin 3s linear infinite;box-shadow:0 0 0 6px var(--bg),0 0 0 8px var(--line)}
+  @keyframes spin{to{background-position:0 124px}}
+  @media (prefers-reduced-motion:reduce){.pole{animation:none}}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(26px,4vw,38px);font-weight:600;margin-bottom:28px}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .features div{background:var(--panel);padding:24px;border-radius:var(--r)}
+  .features h3{font-size:18px;margin-bottom:10px}
+  .features p{margin:0;color:var(--muted);font-size:16px}
+
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .shot{aspect-ratio:16/10;border-radius:var(--r);background:var(--panel) center/cover;border:1px dashed var(--line);
+        display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:12px}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  table{width:100%;border-collapse:collapse}
+  td{padding:10px 0;border-bottom:1px solid var(--line)}
+  td:first-child{color:var(--muted);width:40%}
+  ol{margin:0;padding-left:22px}
+  li{margin-bottom:10px}
+
+  footer{padding:32px 0 56px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+  @media (max-width:760px){
+    .hero .wrap,.cols{grid-template-columns:1fr}
+    .pole{width:70px;height:180px;order:-1;margin:0}
+    .features,.shots{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1 id="gameTitle">Barber Sim 3D</h1>
+      <p class="lead" id="gameTagline">Симулятор парикмахерской. Стригите, брейте и красьте клиентов в 3D.</p>
+      <a class="btn" id="downloadBtn" href="#" download>Скачать для Windows</a>
+      <p class="meta" id="downloadMeta"></p>
+    </div>
+    <div class="pole" aria-hidden="true"></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Что внутри</h2>
+    <div class="features">
+      <div><h3>Реальные стрижки</h3><p>Машинка, ножницы и бритва. Каждый срез виден на модели волос сразу.</p></div>
+      <div><h3>Свои клиенты</h3><p>У каждого клиента свой характер и пожелания. Угодите ему и получите чаевые.</p></div>
+      <div><h3>Своя барбершоп-студия</h3><p>Зарабатывайте деньги, покупайте инструменты и улучшайте салон.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Скриншоты</h2>
+    <!-- Чтобы добавить скриншот: поставьте путь к картинке в SCREENSHOTS внизу страницы -->
+    <div class="shots" id="shots"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap cols">
+    <div>
+      <h2>Системные требования</h2>
+      <table id="reqs"></table>
+    </div>
+    <div>
+      <h2>Как установить</h2>
+      <ol>
+        <li>Нажмите «Скачать» и дождитесь конца загрузки.</li>
+        <li>Распакуйте архив в любую папку.</li>
+        <li>Запустите файл игры с расширением .exe.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="year"></span> <span id="footerName"></span>. Все права защищены.</div>
+</footer>
+
+<script>
+/* ============================================================
+   ★★★  НАСТРОЙКИ — МЕНЯЙТЕ ТОЛЬКО ЭТОТ БЛОК  ★★★
+   ============================================================ */
+const CONFIG = {
+
+  // ▼▼▼ ВСТАВЬТЕ СЮДА ПУТЬ К ВАШЕМУ ФАЙЛУ ▼▼▼
+  // Вариант 1 — файл лежит рядом с index.html:   "BarberSim.zip"
+  // Вариант 2 — файл в папке на сайте:           "files/BarberSim.zip"
+  // Вариант 3 — внешняя ссылка (Google Drive, Mega, itch.io и т.п.): "https://..."
+  downloadUrl: "BarberSim.zip",
+  // ▲▲▲ Пока здесь пусто, кнопка серая и неактивная ▲▲▲
+
+  title:    "Barber Sim 3D",
+  tagline:  "Симулятор парикмахерской. Стригите, брейте и красьте клиентов в 3D.",
+  buttonText: "Скачать для Windows",
+  version:  "1.0",
+  fileSize: "250 МБ",
+
+  requirements: [
+    ["Система", "Windows 10 / 11, 64-bit"],
+    ["Процессор", "Intel Core i3 или аналог"],
+    ["Память", "4 ГБ ОЗУ"],
+    ["Видеокарта", "GTX 750 или лучше"],
+    ["Место на диске", "5 МБ"]
+  ],
+
+  // Пути к скриншотам, например: ["img/1.jpg", "img/2.jpg", "img/3.jpg"]
+  // Пока список пуст, показываются заглушки.
+  screenshots: []
+};
+/* ============================================================ */
+
+(function () {
+  const $ = id => document.getElementById(id);
+
+  document.title = CONFIG.title + " — скачать игру";
+  $("gameTitle").textContent = CONFIG.title;
+  $("gameTagline").textContent = CONFIG.tagline;
+  $("footerName").textContent = CONFIG.title;
+  $("year").textContent = new Date().getFullYear();
+
+  const btn = $("downloadBtn");
+  btn.textContent = CONFIG.buttonText;
+  if (CONFIG.downloadUrl) {
+    btn.href = CONFIG.downloadUrl;
+    $("downloadMeta").textContent = "Версия " + CONFIG.version + " · " + CONFIG.fileSize;
+  } else {
+    btn.removeAttribute("href");
+    btn.setAttribute("aria-disabled", "true");
+    btn.textContent = "Файл пока не добавлен";
+    $("downloadMeta").textContent = "Укажите downloadUrl в настройках внизу index.html";
+  }
+
+  $("reqs").innerHTML = CONFIG.requirements
+    .map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("");
+
+  const shots = $("shots");
+  for (let i = 0; i < 3; i++) {
+    const d = document.createElement("div");
+    d.className = "shot";
+    const src = CONFIG.screenshots[i];
+    if (src) { d.style.backgroundImage = "url('" + src + "')"; d.style.border = "0"; }
+    else d.textContent = "Скриншот " + (i + 1);
+    shots.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>
